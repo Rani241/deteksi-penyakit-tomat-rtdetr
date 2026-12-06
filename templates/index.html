@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TomatoGuard RJ's AI - Deteksi Penyakit Daun Tomat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <span class="badge">Model: RT-DETR (ONNX)</span>
+            <h1>TomatoGuard RJ's AI</h1>
+            <p>Sistem Deteksi Penyakit Daun Tomat Berbasis Computer Vision</p>
+        </header>
+
+        <form method="POST" enctype="multipart/form-data" class="upload-box">
+            <label for="file-input" class="file-label">
+                <span>Pilih atau Seret Foto Daun Tomat</span>
+                <input id="file-input" type="file" name="gambar" accept="image/*" required onchange="previewImage(event)">
+            </label>
+
+            <div id="preview-wrapper" class="preview-wrapper" style="display: none;">
+                <p>Pratinjau Gambar:</p>
+                <img id="preview-img" src="#" alt="Preview">
+            </div>
+
+            <div class="slider-group">
+                <label for="conf-slider">Batas Keyakinan (Confidence): <strong id="conf-val">{{ conf_persen }}%</strong></label>
+                <input type="range" id="conf-slider" name="confidence" min="20" max="90" value="{{ conf_persen }}" oninput="document.getElementById('conf-val').innerText = this.value + '%'">
+            </div>
+
+            <button type="submit" id="submit-btn" onclick="this.innerText='Sedang Menganalisis...'">Analisis Daun</button>
+        </form>
+
+        {% if hasil_gambar %}
+        <div class="result-section">
+            <h2>Hasil Analisis & Deteksi</h2>
+
+            <div class="image-compare">
+                <div class="img-card">
+                    <span>Gambar Asli</span>
+                    <img src="{{ url_for('static', filename=gambar_asli) }}" alt="Gambar Asli">
+                </div>
+                <div class="img-card">
+                    <span>Hasil Deteksi AI</span>
+                    <img src="{{ url_for('static', filename=hasil_gambar) }}" alt="Hasil Deteksi">
+                </div>
+            </div>
+
+            {% if daftar_deteksi %}
+                <div class="detection-cards">
+                {% for item in daftar_deteksi %}
+                    <div class="disease-card">
+                        <div class="card-header">
+                            <div>
+                                <h3>{{ item.nama_id }}</h3>
+                                <small>Kelas Dataset: <code>{{ item.label_asli }}</code></small>
+                            </div>
+                            <span class="score-badge">{{ item.akurasi }}</span>
+                        </div>
+                        <p><strong>Penyebab:</strong> {{ item.penyebab }}</p>
+                        <p><strong>Ciri Gejala:</strong> {{ item.gejala }}</p>
+                        <p><strong>Langkah Penanganan:</strong> {{ item.solusi }}</p>
+                        <p><strong>Pencegahan:</strong> {{ item.pencegahan }}</p>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-msg">Tidak ada penyakit terdeteksi di atas ambang batas {{ conf_persen }}%. Coba turunkan nilai Confidence.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <footer>
+            <p>Dikembangkan oleh <strong>Rani Jaselia</strong> (05TPLP023) &bull; Tugas Pengolahan Citra Digital</p>
+        </footer>
+    </div>
+
+    <script>
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                const output = document.getElementById('preview-img');
+                output.src = reader.result;
+                document.getElementById('preview-wrapper').style.display = 'block';
+            };
+            if (event.target.files[0]) {
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        }
+    </script>
+</body>
+</html>

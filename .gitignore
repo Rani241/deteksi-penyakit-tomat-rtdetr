@@ -1,0 +1,5 @@
+*.onnx
+*.pt
+__pycache__/
+static/uploads/*
+!static/uploads/.gitkeep
